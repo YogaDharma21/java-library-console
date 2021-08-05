@@ -4,11 +4,15 @@ public class Book {
     private final String isbn;
     private final String title;
     private final String author;
+    private final String category;
+    private final int publicationYear;
 
-    public Book(String isbn, String title, String author) {
+    public Book(String isbn, String title, String author, String category, int publicationYear) {
         this.isbn = isbn.trim().toUpperCase();
         this.title = title.trim();
         this.author = author.trim();
+        this.category = category.trim();
+        this.publicationYear = publicationYear;
     }
 
     public static String normalizeIsbn(String rawIsbn) {
@@ -25,6 +29,14 @@ public class Book {
 
     public String getAuthor() {
         return author;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public int getPublicationYear() {
+        return publicationYear;
     }
 
     @Override
