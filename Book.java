@@ -17,6 +17,27 @@ public class Book {
             int publicationYear,
             int totalCopies,
             int availableCopies) {
+        if (isbn == null || isbn.trim().isEmpty()) {
+            throw new IllegalArgumentException("ISBN must not be blank");
+        }
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Title must not be blank");
+        }
+        if (author == null || author.trim().isEmpty()) {
+            throw new IllegalArgumentException("Author must not be blank");
+        }
+        if (category == null || category.trim().isEmpty()) {
+            throw new IllegalArgumentException("Category must not be blank");
+        }
+        if (publicationYear < 1450 || publicationYear > 2100) {
+            throw new IllegalArgumentException("Publication year out of range: " + publicationYear);
+        }
+        if (totalCopies < 1) {
+            throw new IllegalArgumentException("Total copies must be at least 1");
+        }
+        if (availableCopies < 0 || availableCopies > totalCopies) {
+            throw new IllegalArgumentException("Available copies must be between 0 and totalCopies");
+        }
         this.isbn = isbn.trim().toUpperCase();
         this.title = title.trim();
         this.author = author.trim();
