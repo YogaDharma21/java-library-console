@@ -87,6 +87,20 @@ public class Book {
         return availableCopies > 0;
     }
 
+    public void checkoutCopy() {
+        if (availableCopies <= 0) {
+            throw new IllegalStateException("No available copies for ISBN " + isbn);
+        }
+        availableCopies--;
+    }
+
+    public void returnCopy() {
+        if (availableCopies >= totalCopies) {
+            throw new IllegalStateException("All copies already returned for ISBN " + isbn);
+        }
+        availableCopies++;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(isbn);
