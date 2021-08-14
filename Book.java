@@ -101,6 +101,14 @@ public class Book {
         availableCopies++;
     }
 
+    public void addCopies(int delta) {
+        if (delta <= 0) {
+            throw new IllegalArgumentException("Added copy count must be positive");
+        }
+        totalCopies += delta;
+        availableCopies += delta;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(isbn);
