@@ -120,6 +120,28 @@ public class Book {
                 || category.toLowerCase().contains(needle);
     }
 
+    public String toRecordLine() {
+        return String.join("|",
+                isbn,
+                title,
+                author,
+                category,
+                Integer.toString(publicationYear),
+                Integer.toString(totalCopies),
+                Integer.toString(availableCopies));
+    }
+
+    public static Book fromRecordLine(String line) {
+        if (line == null || line.trim().isEmpty()) {
+            throw new IllegalArgumentException("Book record line must not be blank");
+        }
+        String[] parts = line.split("\\|", -1);
+        int year = Integer.parseInt(parts[4].trim());
+        int total = Integer.parseInt(parts[5].trim());
+        int available = Integer.parseInt(parts[6].trim());
+        return new Book(parts[0], parts[1], parts[2], parts[3], year, total, available);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(isbn);
