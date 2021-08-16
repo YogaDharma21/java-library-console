@@ -109,6 +109,17 @@ public class Book {
         availableCopies += delta;
     }
 
+    public boolean matchesQuery(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return true;
+        }
+        String needle = query.trim().toLowerCase();
+        return isbn.toLowerCase().contains(needle)
+                || title.toLowerCase().contains(needle)
+                || author.toLowerCase().contains(needle)
+                || category.toLowerCase().contains(needle);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(isbn);
