@@ -136,9 +136,19 @@ public class Book {
             throw new IllegalArgumentException("Book record line must not be blank");
         }
         String[] parts = line.split("\\|", -1);
-        int year = Integer.parseInt(parts[4].trim());
-        int total = Integer.parseInt(parts[5].trim());
-        int available = Integer.parseInt(parts[6].trim());
+        if (parts.length != 7) {
+            throw new IllegalArgumentException("Expected 7 pipe fields in book record: " + line);
+        }
+        int year;
+        int total;
+        int available;
+        try {
+            year = Integer.parseInt(parts[4].trim());
+            total = Integer.parseInt(parts[5].trim());
+            available = Integer.parseInt(parts[6].trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid numeric value in book record: " + line, ex);
+        }
         return new Book(parts[0], parts[1], parts[2], parts[3], year, total, available);
     }
 
