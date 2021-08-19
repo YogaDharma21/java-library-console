@@ -152,8 +152,43 @@ public class Book {
         return new Book(parts[0], parts[1], parts[2], parts[3], year, total, available);
     }
 
+    public String formatRow() {
+        return String.format("%-14s | %-34s | %-20s | %-18s | %4d | %d/%d",
+                isbn,
+                truncate(title, 34),
+                truncate(author, 20),
+                truncate(category, 18),
+                publicationYear,
+                availableCopies,
+                totalCopies);
+    }
+
+    private static String truncate(String text, int maxLen) {
+        if (text.length() <= maxLen) {
+            return text;
+        }
+        return text.substring(0, maxLen - 3) + "...";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Book)) {
+            return false;
+        }
+        Book other = (Book) obj;
+        return Objects.equals(isbn, other.isbn);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(isbn);
+    }
+
+    @Override
+    public String toString() {
+        return isbn + " - " + title + " (" + availableCopies + "/" + totalCopies + ")";
     }
 }
