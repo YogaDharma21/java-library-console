@@ -8,6 +8,15 @@ public class Member {
     private final String email;
 
     public Member(String memberId, String fullName, String email) {
+        if (memberId == null || memberId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Member ID must not be blank");
+        }
+        if (fullName == null || fullName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Full name must not be blank");
+        }
+        if (email == null || !email.contains("@") || !email.contains(".")) {
+            throw new IllegalArgumentException("Valid email address is required");
+        }
         this.memberId = memberId.trim().toUpperCase();
         this.fullName = fullName.trim();
         this.email = email.trim();
