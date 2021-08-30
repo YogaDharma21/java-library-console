@@ -111,6 +111,42 @@ public class Member {
         return "$" + dollars + "." + (rem < 10 ? "0" : "") + rem;
     }
 
+    public String toRecordLine() {
+        return String.join("|",
+                memberId,
+                fullName,
+                email,
+                Integer.toString(maxLoans),
+                Integer.toString(activeLoanCount),
+                Long.toString(unpaidFeesCents));
+    }
+
+    public static Member fromRecordLine(String line) {
+        if (line == null || line.trim().isEmpty()) {
+            throw new IllegalArgumentException("Member record line must not be blank");
+        }
+        String[] parts = line.split("\\|", -1);
+        if (parts.length != 6) {
+            throw new IllegalArgumentException("Expected 6 pipe fields in member record: " + line);
+        }
+        int max;
+        int active;
+        long fees;
+        try {
+            max = Integer.parseInt(parts[3].trim());
+            active = Integer.parseInt(parts[4].trim());
+            fees = Long.parseLong(parts[5].trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid numeric field in member record: " + line, ex);
+        }
+        return new Member(parts[0], parts[1], parts[2], max, active, fees);
+    }
+
+    public String formatSummary() {
+        return String.format("%-8s | %-22s | %-26s | loans %d/%d | fines %s",
+                memberId, fullName, email, activeLoanCount, maxLoans, formatUnpaidFees());
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
