@@ -8,8 +8,9 @@ public class Member {
     private final String email;
     private final int maxLoans;
     private int activeLoanCount;
+    private long unpaidFeesCents;
 
-    public Member(String memberId, String fullName, String email, int maxLoans, int activeLoanCount) {
+    public Member(String memberId, String fullName, String email, int maxLoans, int activeLoanCount, long unpaidFeesCents) {
         if (memberId == null || memberId.trim().isEmpty()) {
             throw new IllegalArgumentException("Member ID must not be blank");
         }
@@ -25,15 +26,23 @@ public class Member {
         if (activeLoanCount < 0 || activeLoanCount > maxLoans) {
             throw new IllegalArgumentException("activeLoanCount out of bounds: " + activeLoanCount);
         }
+        if (unpaidFeesCents < 0) {
+            throw new IllegalArgumentException("Unpaid fees cannot be negative");
+        }
         this.memberId = memberId.trim().toUpperCase();
         this.fullName = fullName.trim();
         this.email = email.trim();
         this.maxLoans = maxLoans;
         this.activeLoanCount = activeLoanCount;
+        this.unpaidFeesCents = unpaidFeesCents;
     }
 
     public Member(String memberId, String fullName, String email) {
-        this(memberId, fullName, email, DEFAULT_MAX_LOANS, 0);
+        this(memberId, fullName, email, DEFAULT_MAX_LOANS, 0, 0L);
+    }
+
+    public Member(String memberId, String fullName, String email, int maxLoans) {
+        this(memberId, fullName, email, maxLoans, 0, 0L);
     }
 
     public String getMemberId() {
@@ -72,6 +81,28 @@ public class Member {
             throw new IllegalStateException("Member " + memberId + " has no active loans");
         }
         activeLoanCount--;
+    }
+
+    public long getUnpaidFeesCents() {
+        return unpaidFeesCents;
+    }
+
+    public void addFineCents(long cents) {
+        if (cents < 0) {
+            throw new IllegalArgumentException("Fine addition cannot be negative");
+        }
+        unpaidFeesCents += cents;
+    }
+
+    public long payFineCents(long paymentCents) {
+        unpaidFeesCents = Math.max(0L, unpaidFeesCents - paymentCents);
+        return unpaidFeesCents;
+    }
+
+    public String formatUnpaidFees() {
+        long dollars = unpaidFeesCents / 100L;
+        long rem = unpaidFeesCents % 100L;
+        return "$" + dollars + "." + (rem < 10 ? "0" : "") + rem;
     }
 
     @Override
