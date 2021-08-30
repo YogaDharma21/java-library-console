@@ -95,7 +95,13 @@ public class Member {
     }
 
     public long payFineCents(long paymentCents) {
-        unpaidFeesCents = Math.max(0L, unpaidFeesCents - paymentCents);
+        if (paymentCents <= 0) {
+            throw new IllegalArgumentException("Payment must be greater than zero");
+        }
+        if (paymentCents > unpaidFeesCents) {
+            throw new IllegalArgumentException("Payment exceeds unpaid balance");
+        }
+        unpaidFeesCents -= paymentCents;
         return unpaidFeesCents;
     }
 
