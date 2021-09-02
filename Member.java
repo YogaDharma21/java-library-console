@@ -29,7 +29,7 @@ public class Member {
         if (unpaidFeesCents < 0) {
             throw new IllegalArgumentException("Unpaid fees cannot be negative");
         }
-        this.memberId = memberId.trim().toUpperCase();
+        this.memberId = normalizeId(memberId);
         this.fullName = fullName.trim();
         this.email = email.trim();
         this.maxLoans = maxLoans;
@@ -43,6 +43,10 @@ public class Member {
 
     public Member(String memberId, String fullName, String email, int maxLoans) {
         this(memberId, fullName, email, maxLoans, 0, 0L);
+    }
+
+    public static String normalizeId(String rawId) {
+        return rawId == null ? "" : rawId.trim().toUpperCase();
     }
 
     public String getMemberId() {
@@ -139,7 +143,10 @@ public class Member {
         } catch (NumberFormatException ex) {
             throw new IllegalArgumentException("Invalid numeric field in member record: " + line, ex);
         }
-        return new Member(parts[0], parts[1], parts[2], max, active, fees);
+        if (active < 0) {
+            throw new IllegalArgumentException("Active loan count cannot be negative");
+        }
+        return new Member(normalizeId(parts[0]), parts[1], parts[2], max, active, fees);
     }
 
     public String formatSummary() {
