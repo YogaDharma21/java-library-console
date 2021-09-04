@@ -10,6 +10,7 @@ public class LoanRecord {
     private final String memberId;
     private final LocalDate borrowDate;
     private LocalDate dueDate;
+    private LocalDate returnDate;
 
     public LoanRecord(String loanId, String isbn, String memberId, LocalDate borrowDate, LocalDate dueDate) {
         if (loanId == null || loanId.trim().isEmpty()) {
@@ -29,6 +30,7 @@ public class LoanRecord {
         this.memberId = Member.normalizeId(memberId);
         this.borrowDate = borrowDate;
         this.dueDate = dueDate;
+        this.returnDate = null;
     }
 
     public String getLoanId() {
@@ -49,6 +51,18 @@ public class LoanRecord {
 
     public LocalDate getDueDate() {
         return dueDate;
+    }
+
+    public LocalDate getReturnDate() {
+        return returnDate;
+    }
+
+    public boolean isReturned() {
+        return returnDate != null;
+    }
+
+    public void markReturned(LocalDate date) {
+        this.returnDate = date;
     }
 
     @Override
