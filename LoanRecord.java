@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 public class LoanRecord {
@@ -63,6 +64,19 @@ public class LoanRecord {
 
     public void markReturned(LocalDate date) {
         this.returnDate = date;
+    }
+
+    public long overdueDays(LocalDate asOfDate) {
+        LocalDate effective = returnDate != null ? returnDate : asOfDate;
+        if (effective == null) {
+            throw new IllegalArgumentException("Reference date is required");
+        }
+        long days = ChronoUnit.DAYS.between(dueDate, effective);
+        return Math.max(0L, days);
+    }
+
+    public boolean isOverdue(LocalDate asOfDate) {
+        return !isReturned() && overdueDays(asOfDate) > 0;
     }
 
     @Override
