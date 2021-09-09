@@ -12,8 +12,16 @@ public class LoanRecord {
     private final LocalDate borrowDate;
     private LocalDate dueDate;
     private LocalDate returnDate;
+    private final long dailyFineCents;
 
-    public LoanRecord(String loanId, String isbn, String memberId, LocalDate borrowDate, LocalDate dueDate) {
+    public LoanRecord(
+            String loanId,
+            String isbn,
+            String memberId,
+            LocalDate borrowDate,
+            LocalDate dueDate,
+            LocalDate returnDate,
+            long dailyFineCents) {
         if (loanId == null || loanId.trim().isEmpty()) {
             throw new IllegalArgumentException("loanId must not be blank");
         }
@@ -26,12 +34,27 @@ public class LoanRecord {
         if (borrowDate == null || dueDate == null) {
             throw new IllegalArgumentException("borrowDate and dueDate are required");
         }
+        if (returnDate != null && returnDate.isBefore(borrowDate)) {
+            throw new IllegalArgumentException("returnDate cannot be before borrowDate");
+        }
+        if (dailyFineCents < 0) {
+            throw new IllegalArgumentException("dailyFineCents cannot be negative");
+        }
         this.loanId = loanId.trim().toUpperCase();
         this.isbn = Book.normalizeIsbn(isbn);
         this.memberId = Member.normalizeId(memberId);
         this.borrowDate = borrowDate;
         this.dueDate = dueDate;
-        this.returnDate = null;
+        this.returnDate = returnDate;
+        this.dailyFineCents = dailyFineCents;
+    }
+
+    public LoanRecord(String loanId, String isbn, String memberId, LocalDate borrowDate, LocalDate dueDate) {
+        this(loanId, isbn, memberId, borrowDate, dueDate, null, DEFAULT_DAILY_FINE_CENTS);
+    }
+
+    public LoanRecord(String loanId, String isbn, String memberId, LocalDate borrowDate, LocalDate dueDate, long dailyFineCents) {
+        this(loanId, isbn, memberId, borrowDate, dueDate, null, dailyFineCents);
     }
 
     public String getLoanId() {
@@ -62,10 +85,6 @@ public class LoanRecord {
         return returnDate != null;
     }
 
-    public void markReturned(LocalDate date) {
-        this.returnDate = date;
-    }
-
     public long overdueDays(LocalDate asOfDate) {
         LocalDate effective = returnDate != null ? returnDate : asOfDate;
         if (effective == null) {
@@ -77,6 +96,19 @@ public class LoanRecord {
 
     public boolean isOverdue(LocalDate asOfDate) {
         return !isReturned() && overdueDays(asOfDate) > 0;
+    }
+
+    public long getDailyFineCents() {
+        return dailyFineCents;
+    }
+
+    public long calculateOverdueFeeCents(LocalDate asOfDate) {
+        return overdueDays(asOfDate) * dailyFineCents;
+    }
+
+    public long markReturned(LocalDate returnedOn) {
+        this.returnDate = returnedOn;
+        return calculateOverdueFeeCents(returnedOn);
     }
 
     @Override
