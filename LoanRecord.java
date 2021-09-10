@@ -124,6 +124,9 @@ public class LoanRecord {
         if (isReturned()) {
             throw new IllegalStateException("Cannot renew returned loan " + loanId);
         }
+        if (extraDays < 1 || extraDays > MAX_RENEW_DAYS) {
+            throw new IllegalArgumentException("Renewal days must be between 1 and " + MAX_RENEW_DAYS);
+        }
         this.dueDate = this.dueDate.plusDays(extraDays);
     }
 
