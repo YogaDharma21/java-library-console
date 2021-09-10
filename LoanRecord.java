@@ -107,6 +107,15 @@ public class LoanRecord {
     }
 
     public long markReturned(LocalDate returnedOn) {
+        if (isReturned()) {
+            throw new IllegalStateException("Loan " + loanId + " is already returned");
+        }
+        if (returnedOn == null) {
+            throw new IllegalArgumentException("Return date must not be null");
+        }
+        if (returnedOn.isBefore(borrowDate)) {
+            throw new IllegalArgumentException("Return date cannot precede borrow date");
+        }
         this.returnDate = returnedOn;
         return calculateOverdueFeeCents(returnedOn);
     }
