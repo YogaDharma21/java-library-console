@@ -120,6 +120,13 @@ public class LoanRecord {
         return calculateOverdueFeeCents(returnedOn);
     }
 
+    public void extendDueDate(int extraDays) {
+        if (isReturned()) {
+            throw new IllegalStateException("Cannot renew returned loan " + loanId);
+        }
+        this.dueDate = this.dueDate.plusDays(extraDays);
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
