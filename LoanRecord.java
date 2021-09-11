@@ -34,6 +34,9 @@ public class LoanRecord {
         if (borrowDate == null || dueDate == null) {
             throw new IllegalArgumentException("borrowDate and dueDate are required");
         }
+        if (dueDate.isBefore(borrowDate)) {
+            throw new IllegalArgumentException("dueDate cannot be before borrowDate");
+        }
         if (returnDate != null && returnDate.isBefore(borrowDate)) {
             throw new IllegalArgumentException("returnDate cannot be before borrowDate");
         }
