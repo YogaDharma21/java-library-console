@@ -130,6 +130,41 @@ public class LoanRecord {
         this.dueDate = this.dueDate.plusDays(extraDays);
     }
 
+    public String toRecordLine() {
+        String ret = returnDate == null ? "" : returnDate.toString();
+        return String.join("|",
+                loanId,
+                isbn,
+                memberId,
+                borrowDate.toString(),
+                dueDate.toString(),
+                ret,
+                Long.toString(dailyFineCents));
+    }
+
+    public static LoanRecord fromRecordLine(String line) {
+        if (line == null || line.trim().isEmpty()) {
+            throw new IllegalArgumentException("Loan record line must not be blank");
+        }
+        String[] parts = line.split("\\|", -1);
+        if (parts.length != 7) {
+            throw new IllegalArgumentException("Expected 7 pipe fields in loan record: " + line);
+        }
+        LocalDate borrowed = LocalDate.parse(parts[3].trim());
+        LocalDate due = LocalDate.parse(parts[4].trim());
+        LocalDate returned = parts[5].trim().isEmpty() ? null : LocalDate.parse(parts[5].trim());
+        long rate = Long.parseLong(parts[6].trim());
+        return new LoanRecord(parts[0], parts[1], parts[2], borrowed, due, returned, rate);
+    }
+
+    public String formatSummary(LocalDate asOfDate) {
+        String status = isReturned() ? "RETURNED " + returnDate : (isOverdue(asOfDate) ? "OVERDUE " + overdueDays(asOfDate) + "d" : "ACTIVE");
+        long fee = calculateOverdueFeeCents(asOfDate);
+        String feeText = "$" + (fee / 100L) + "." + ((fee % 100L) < 10 ? "0" : "") + (fee % 100L);
+        return String.format("%-8s | %-14s | %-8s | due %s | %-14s | fee %s",
+                loanId, isbn, memberId, dueDate, status, feeText);
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
