@@ -38,10 +38,10 @@ public class Book {
         if (availableCopies < 0 || availableCopies > totalCopies) {
             throw new IllegalArgumentException("Available copies must be between 0 and totalCopies");
         }
-        this.isbn = isbn.trim().toUpperCase();
-        this.title = title.trim();
-        this.author = author.trim();
-        this.category = category.trim();
+        this.isbn = normalizeIsbn(isbn);
+        this.title = sanitizeField(title);
+        this.author = sanitizeField(author);
+        this.category = sanitizeField(category);
         this.publicationYear = publicationYear;
         this.totalCopies = totalCopies;
         this.availableCopies = availableCopies;
@@ -53,6 +53,10 @@ public class Book {
 
     public static String normalizeIsbn(String rawIsbn) {
         return rawIsbn == null ? "" : rawIsbn.trim().toUpperCase();
+    }
+
+    public static String sanitizeField(String value) {
+        return value.replace("|", " ").replace("\r", " ").replace("\n", " ").trim();
     }
 
     public String getIsbn() {

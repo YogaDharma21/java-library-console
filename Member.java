@@ -30,8 +30,8 @@ public class Member {
             throw new IllegalArgumentException("Unpaid fees cannot be negative");
         }
         this.memberId = normalizeId(memberId);
-        this.fullName = fullName.trim();
-        this.email = email.trim();
+        this.fullName = Book.sanitizeField(fullName);
+        this.email = Book.sanitizeField(email);
         this.maxLoans = maxLoans;
         this.activeLoanCount = activeLoanCount;
         this.unpaidFeesCents = unpaidFeesCents;
