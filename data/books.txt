@@ -1,0 +1,5 @@
+# isbn|title|author|category|year|totalCopies|availableCopies
+978-0134685991|Effective Java|Joshua Bloch|Programming|2018|3|3
+978-0132350884|Clean Code|Robert C. Martin|Software Engineering|2008|2|2
+978-0201633610|Design Patterns|Erich Gamma|Architecture|1994|2|2
+978-0135957059|The Pragmatic Programmer|David Thomas|Software Engineering|2019|2|2
