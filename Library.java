@@ -1,0 +1,20 @@
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Library {
+    public static final int DEFAULT_LOAN_TERM_DAYS = 14;
+    public static final long MAX_UNPAID_FINE_CENTS = 1000L;
+
+    private final Map<String, Book> booksByIsbn = new LinkedHashMap<>();
+    private final Map<String, Member> membersById = new LinkedHashMap<>();
+    private final List<LoanRecord> loans = new ArrayList<>();
+    private int nextLoanSeq = 1;
+    private final int loanTermDays = DEFAULT_LOAN_TERM_DAYS;
+    private final long dailyFineCents = LoanRecord.DEFAULT_DAILY_FINE_CENTS;
+}
