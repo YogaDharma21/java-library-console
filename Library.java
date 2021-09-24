@@ -22,6 +22,9 @@ public class Library {
         if (book == null) {
             throw new IllegalArgumentException("Book must not be null");
         }
+        if (booksByIsbn.containsKey(book.getIsbn())) {
+            throw new IllegalArgumentException("Duplicate ISBN in catalog: " + book.getIsbn());
+        }
         booksByIsbn.put(book.getIsbn(), book);
     }
 
