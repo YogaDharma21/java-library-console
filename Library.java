@@ -17,4 +17,27 @@ public class Library {
     private int nextLoanSeq = 1;
     private final int loanTermDays = DEFAULT_LOAN_TERM_DAYS;
     private final long dailyFineCents = LoanRecord.DEFAULT_DAILY_FINE_CENTS;
+
+    public void addBook(Book book) {
+        if (book == null) {
+            throw new IllegalArgumentException("Book must not be null");
+        }
+        booksByIsbn.put(book.getIsbn(), book);
+    }
+
+    public Book findBook(String isbn) {
+        return booksByIsbn.get(Book.normalizeIsbn(isbn));
+    }
+
+    public Collection<Book> getAllBooks() {
+        return Collections.unmodifiableCollection(booksByIsbn.values());
+    }
+
+    private Book requireBook(String isbn) {
+        Book book = findBook(isbn);
+        if (book == null) {
+            throw new IllegalArgumentException("Book not found: " + isbn);
+        }
+        return book;
+    }
 }
