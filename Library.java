@@ -36,6 +36,21 @@ public class Library {
         return Collections.unmodifiableCollection(booksByIsbn.values());
     }
 
+    public boolean removeBook(String isbn) {
+        String norm = Book.normalizeIsbn(isbn);
+        Book existing = booksByIsbn.get(norm);
+        if (existing == null) {
+            return false;
+        }
+        for (LoanRecord loan : loans) {
+            if (!loan.isReturned() && loan.getIsbn().equals(norm)) {
+                throw new IllegalStateException("Cannot remove book with active loans: " + norm);
+            }
+        }
+        booksByIsbn.remove(norm);
+        return true;
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
