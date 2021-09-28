@@ -51,6 +51,22 @@ public class Library {
         return true;
     }
 
+    public List<Book> listBooksSortedByTitle() {
+        List<Book> sorted = new ArrayList<>(booksByIsbn.values());
+        sorted.sort(Comparator.comparing(Book::getTitle, String.CASE_INSENSITIVE_ORDER));
+        return sorted;
+    }
+
+    public List<Book> searchBooks(String query) {
+        List<Book> matches = new ArrayList<>();
+        for (Book book : listBooksSortedByTitle()) {
+            if (book.matchesQuery(query)) {
+                matches.add(book);
+            }
+        }
+        return matches;
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
