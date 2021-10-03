@@ -67,6 +67,16 @@ public class Library {
         return matches;
     }
 
+    public List<Book> listAvailableBooks() {
+        List<Book> available = new ArrayList<>();
+        for (Book book : listBooksSortedByTitle()) {
+            if (book.isAvailable()) {
+                available.add(book);
+            }
+        }
+        return available;
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
