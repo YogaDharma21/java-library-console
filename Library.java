@@ -77,11 +77,34 @@ public class Library {
         return available;
     }
 
+    public void registerMember(Member member) {
+        if (member == null) {
+            throw new IllegalArgumentException("Member must not be null");
+        }
+        membersById.put(member.getMemberId(), member);
+    }
+
+    public Member findMember(String memberId) {
+        return membersById.get(Member.normalizeId(memberId));
+    }
+
+    public List<Member> listMembers() {
+        return new ArrayList<>(membersById.values());
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
             throw new IllegalArgumentException("Book not found: " + isbn);
         }
         return book;
+    }
+
+    private Member requireMember(String memberId) {
+        Member member = findMember(memberId);
+        if (member == null) {
+            throw new IllegalArgumentException("Member not found: " + memberId);
+        }
+        return member;
     }
 }
