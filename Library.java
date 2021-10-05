@@ -81,6 +81,9 @@ public class Library {
         if (member == null) {
             throw new IllegalArgumentException("Member must not be null");
         }
+        if (membersById.containsKey(member.getMemberId())) {
+            throw new IllegalArgumentException("Duplicate member ID: " + member.getMemberId());
+        }
         membersById.put(member.getMemberId(), member);
     }
 
