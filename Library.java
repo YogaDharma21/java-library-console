@@ -95,6 +95,21 @@ public class Library {
         return new ArrayList<>(membersById.values());
     }
 
+    public LoanRecord borrowBook(String memberId, String isbn, LocalDate borrowDate) {
+        if (borrowDate == null) {
+            throw new IllegalArgumentException("Borrow date is required");
+        }
+        Member member = requireMember(memberId);
+        Book book = requireBook(isbn);
+        String loanId = String.format("LN-%04d", nextLoanSeq++);
+        LocalDate dueDate = borrowDate.plusDays(loanTermDays);
+        LoanRecord record = new LoanRecord(loanId, book.getIsbn(), member.getMemberId(), borrowDate, dueDate, dailyFineCents);
+        book.checkoutCopy();
+        member.incrementLoans();
+        loans.add(record);
+        return record;
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
