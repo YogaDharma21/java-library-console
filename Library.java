@@ -101,6 +101,12 @@ public class Library {
         }
         Member member = requireMember(memberId);
         Book book = requireBook(isbn);
+        if (!member.canBorrow()) {
+            throw new IllegalStateException("Member reached active loan limit: " + member.getMemberId());
+        }
+        if (!book.isAvailable()) {
+            throw new IllegalStateException("No copies available for ISBN: " + book.getIsbn());
+        }
         String loanId = String.format("LN-%04d", nextLoanSeq++);
         LocalDate dueDate = borrowDate.plusDays(loanTermDays);
         LoanRecord record = new LoanRecord(loanId, book.getIsbn(), member.getMemberId(), borrowDate, dueDate, dailyFineCents);
