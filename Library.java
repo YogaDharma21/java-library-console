@@ -107,6 +107,13 @@ public class Library {
         if (!book.isAvailable()) {
             throw new IllegalStateException("No copies available for ISBN: " + book.getIsbn());
         }
+        for (LoanRecord existing : loans) {
+            if (!existing.isReturned()
+                    && existing.getMemberId().equals(member.getMemberId())
+                    && existing.getIsbn().equals(book.getIsbn())) {
+                throw new IllegalStateException("Member already has an active loan for ISBN " + book.getIsbn());
+            }
+        }
         String loanId = String.format("LN-%04d", nextLoanSeq++);
         LocalDate dueDate = borrowDate.plusDays(loanTermDays);
         LoanRecord record = new LoanRecord(loanId, book.getIsbn(), member.getMemberId(), borrowDate, dueDate, dailyFineCents);
