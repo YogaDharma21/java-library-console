@@ -131,6 +131,9 @@ public class Library {
         if (loan == null) {
             throw new IllegalArgumentException("Loan not found: " + loanId);
         }
+        if (loan.isReturned()) {
+            throw new IllegalStateException("Loan already returned: " + loan.getLoanId());
+        }
         long feeCents = loan.markReturned(returnDate);
         Book book = requireBook(loan.getIsbn());
         Member member = requireMember(loan.getMemberId());
