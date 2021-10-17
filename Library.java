@@ -126,6 +126,35 @@ public class Library {
         return record;
     }
 
+    public long returnBook(String loanId, LocalDate returnDate) {
+        LoanRecord loan = findLoanById(loanId);
+        if (loan == null) {
+            throw new IllegalArgumentException("Loan not found: " + loanId);
+        }
+        long feeCents = loan.markReturned(returnDate);
+        Book book = requireBook(loan.getIsbn());
+        Member member = requireMember(loan.getMemberId());
+        book.returnCopy();
+        member.decrementLoans();
+        if (feeCents > 0) {
+            member.addFineCents(feeCents);
+        }
+        return feeCents;
+    }
+
+    public LoanRecord findLoanById(String loanId) {
+        if (loanId == null) {
+            return null;
+        }
+        String target = loanId.trim().toUpperCase();
+        for (LoanRecord loan : loans) {
+            if (loan.getLoanId().equals(target)) {
+                return loan;
+            }
+        }
+        return null;
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
