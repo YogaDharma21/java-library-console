@@ -101,6 +101,9 @@ public class Library {
         }
         Member member = requireMember(memberId);
         Book book = requireBook(isbn);
+        if (member.getUnpaidFeesCents() >= MAX_UNPAID_FINE_CENTS) {
+            throw new IllegalStateException("Borrowing blocked due to unpaid fines: " + member.getMemberId());
+        }
         if (!member.canBorrow()) {
             throw new IllegalStateException("Member reached active loan limit: " + member.getMemberId());
         }
