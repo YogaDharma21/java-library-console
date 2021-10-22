@@ -163,6 +163,9 @@ public class Library {
         if (loan == null) {
             throw new IllegalArgumentException("Loan not found: " + loanId);
         }
+        if (loan.isOverdue(asOfDate)) {
+            throw new IllegalStateException("Cannot renew overdue loan: " + loan.getLoanId());
+        }
         loan.extendDueDate(extraDays);
         return loan.getDueDate();
     }
