@@ -145,6 +145,19 @@ public class Library {
         return feeCents;
     }
 
+    public long returnBookByMemberAndIsbn(String memberId, String isbn, LocalDate returnDate) {
+        String normMember = Member.normalizeId(memberId);
+        String normIsbn = Book.normalizeIsbn(isbn);
+        for (LoanRecord loan : loans) {
+            if (!loan.isReturned()
+                    && loan.getMemberId().equals(normMember)
+                    && loan.getIsbn().equals(normIsbn)) {
+                return returnBook(loan.getLoanId(), returnDate);
+            }
+        }
+        throw new IllegalArgumentException("No active loan found for member " + normMember + " and ISBN " + normIsbn);
+    }
+
     public LoanRecord findLoanById(String loanId) {
         if (loanId == null) {
             return null;
