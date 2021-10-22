@@ -158,6 +158,15 @@ public class Library {
         throw new IllegalArgumentException("No active loan found for member " + normMember + " and ISBN " + normIsbn);
     }
 
+    public LocalDate renewLoan(String loanId, int extraDays, LocalDate asOfDate) {
+        LoanRecord loan = findLoanById(loanId);
+        if (loan == null) {
+            throw new IllegalArgumentException("Loan not found: " + loanId);
+        }
+        loan.extendDueDate(extraDays);
+        return loan.getDueDate();
+    }
+
     public LoanRecord findLoanById(String loanId) {
         if (loanId == null) {
             return null;
