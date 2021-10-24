@@ -170,6 +170,10 @@ public class Library {
         return loan.getDueDate();
     }
 
+    public List<LoanRecord> getLoans() {
+        return Collections.unmodifiableList(loans);
+    }
+
     public LoanRecord findLoanById(String loanId) {
         if (loanId == null) {
             return null;
@@ -181,6 +185,37 @@ public class Library {
             }
         }
         return null;
+    }
+
+    public List<LoanRecord> listActiveLoans() {
+        List<LoanRecord> active = new ArrayList<>();
+        for (LoanRecord loan : loans) {
+            if (!loan.isReturned()) {
+                active.add(loan);
+            }
+        }
+        return active;
+    }
+
+    public List<LoanRecord> listOverdueLoans(LocalDate asOfDate) {
+        List<LoanRecord> overdue = new ArrayList<>();
+        for (LoanRecord loan : loans) {
+            if (loan.isOverdue(asOfDate)) {
+                overdue.add(loan);
+            }
+        }
+        return overdue;
+    }
+
+    public List<LoanRecord> listLoansForMember(String memberId) {
+        String norm = Member.normalizeId(memberId);
+        List<LoanRecord> matched = new ArrayList<>();
+        for (LoanRecord loan : loans) {
+            if (loan.getMemberId().equals(norm)) {
+                matched.add(loan);
+            }
+        }
+        return matched;
     }
 
     private Book requireBook(String isbn) {
