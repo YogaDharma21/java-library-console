@@ -218,6 +218,11 @@ public class Library {
         return matched;
     }
 
+    public long payMemberFine(String memberId, long paymentCents) {
+        Member member = requireMember(memberId);
+        return member.payFineCents(paymentCents);
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
