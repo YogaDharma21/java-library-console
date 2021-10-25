@@ -15,8 +15,31 @@ public class Library {
     private final Map<String, Member> membersById = new LinkedHashMap<>();
     private final List<LoanRecord> loans = new ArrayList<>();
     private int nextLoanSeq = 1;
-    private final int loanTermDays = DEFAULT_LOAN_TERM_DAYS;
-    private final long dailyFineCents = LoanRecord.DEFAULT_DAILY_FINE_CENTS;
+    private int loanTermDays;
+    private long dailyFineCents;
+
+    public Library() {
+        this(DEFAULT_LOAN_TERM_DAYS, LoanRecord.DEFAULT_DAILY_FINE_CENTS);
+    }
+
+    public Library(int loanTermDays, long dailyFineCents) {
+        if (loanTermDays < 1 || loanTermDays > 60) {
+            throw new IllegalArgumentException("loanTermDays must be between 1 and 60");
+        }
+        if (dailyFineCents < 0) {
+            throw new IllegalArgumentException("dailyFineCents cannot be negative");
+        }
+        this.loanTermDays = loanTermDays;
+        this.dailyFineCents = dailyFineCents;
+    }
+
+    public int getLoanTermDays() {
+        return loanTermDays;
+    }
+
+    public long getDailyFineCents() {
+        return dailyFineCents;
+    }
 
     public void addBook(Book book) {
         if (book == null) {
