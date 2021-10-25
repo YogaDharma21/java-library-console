@@ -59,6 +59,11 @@ public class Library {
         return Collections.unmodifiableCollection(booksByIsbn.values());
     }
 
+    public void addBookCopies(String isbn, int delta) {
+        Book book = requireBook(isbn);
+        book.addCopies(delta);
+    }
+
     public boolean removeBook(String isbn) {
         String norm = Book.normalizeIsbn(isbn);
         Book existing = booksByIsbn.get(norm);
