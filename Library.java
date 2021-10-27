@@ -251,6 +251,30 @@ public class Library {
         return member.payFineCents(paymentCents);
     }
 
+    public String buildReport(LocalDate asOfDate) {
+        int totalCopies = 0;
+        int availableCopies = 0;
+        for (Book book : booksByIsbn.values()) {
+            totalCopies += book.getTotalCopies();
+            availableCopies += book.getAvailableCopies();
+        }
+        long totalUnpaidFines = 0L;
+        for (Member member : membersById.values()) {
+            totalUnpaidFines += member.getUnpaidFeesCents();
+        }
+        int activeCount = listActiveLoans().size();
+        int overdueCount = listOverdueLoans(asOfDate).size();
+        StringBuilder sb = new StringBuilder();
+        sb.append("Library Report (as of ").append(asOfDate).append(")\n");
+        sb.append("Titles: ").append(booksByIsbn.size()).append("\n");
+        sb.append("Copies: ").append(availableCopies).append("/").append(totalCopies).append(" available\n");
+        sb.append("Members: ").append(membersById.size()).append("\n");
+        sb.append("Active loans: ").append(activeCount).append("\n");
+        sb.append("Overdue loans: ").append(overdueCount).append("\n");
+        sb.append("Unpaid fines: ").append(formatCents(totalUnpaidFines));
+        return sb.toString();
+    }
+
     private Book requireBook(String isbn) {
         Book book = findBook(isbn);
         if (book == null) {
