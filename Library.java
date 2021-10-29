@@ -41,6 +41,14 @@ public class Library {
         return dailyFineCents;
     }
 
+    public static String formatCents(long cents) {
+        boolean negative = cents < 0;
+        long abs = Math.abs(cents);
+        long dollars = abs / 100L;
+        long rem = abs % 100L;
+        return (negative ? "-$" : "$") + dollars + "." + (rem < 10 ? "0" : "") + rem;
+    }
+
     public void addBook(Book book) {
         if (book == null) {
             throw new IllegalArgumentException("Book must not be null");

@@ -110,9 +110,7 @@ public class Member {
     }
 
     public String formatUnpaidFees() {
-        long dollars = unpaidFeesCents / 100L;
-        long rem = unpaidFeesCents % 100L;
-        return "$" + dollars + "." + (rem < 10 ? "0" : "") + rem;
+        return Library.formatCents(unpaidFeesCents);
     }
 
     public String toRecordLine() {

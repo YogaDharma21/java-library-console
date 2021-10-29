@@ -162,8 +162,7 @@ public class LoanRecord {
 
     public String formatSummary(LocalDate asOfDate) {
         String status = isReturned() ? "RETURNED " + returnDate : (isOverdue(asOfDate) ? "OVERDUE " + overdueDays(asOfDate) + "d" : "ACTIVE");
-        long fee = calculateOverdueFeeCents(asOfDate);
-        String feeText = "$" + (fee / 100L) + "." + ((fee % 100L) < 10 ? "0" : "") + (fee % 100L);
+        String feeText = Library.formatCents(calculateOverdueFeeCents(asOfDate));
         return String.format("%-8s | %-14s | %-8s | due %s | %-14s | fee %s",
                 loanId, isbn, memberId, dueDate, status, feeText);
     }
