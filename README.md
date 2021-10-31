@@ -6,3 +6,8 @@ Object-oriented Java console application for managing a small library catalog, m
 - `Book`: Tracks ISBN, title, author, category, publication year, total copies, and available copies.
 - `Member`: Tracks member ID, full name, email, active loans, max loan cap (default 3), and unpaid fines.
 - `LoanRecord`: Tracks loan ID, borrow date, due date (default 14 days), return date, and overdue fine calculation.
+
+## Borrowing Rules and Fines
+- Default loan term is 14 days with a daily overdue fine of $0.50 (`50` cents/day).
+- Members cannot borrow when at their loan limit, holding an active loan for the same ISBN, or owing $10.00+ in fines.
+- Overdue loans cannot be renewed until returned.
