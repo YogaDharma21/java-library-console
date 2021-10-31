@@ -259,6 +259,33 @@ public class Library {
         return member.payFineCents(paymentCents);
     }
 
+    public void restoreLoan(LoanRecord loan) {
+        if (loan == null) {
+            throw new IllegalArgumentException("Loan must not be null");
+        }
+        loans.add(loan);
+        syncNextLoanSequence();
+    }
+
+    public void syncNextLoanSequence() {
+        int maxNum = 0;
+        for (LoanRecord loan : loans) {
+            String id = loan.getLoanId();
+            if (id.startsWith("LN-")) {
+                try {
+                    int parsed = Integer.parseInt(id.substring(3));
+                    if (parsed > maxNum) {
+                        maxNum = parsed;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        if (nextLoanSeq <= maxNum) {
+            nextLoanSeq = maxNum + 1;
+        }
+    }
+
     public String buildReport(LocalDate asOfDate) {
         int totalCopies = 0;
         int availableCopies = 0;
