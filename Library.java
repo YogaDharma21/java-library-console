@@ -72,6 +72,17 @@ public class Library {
         book.addCopies(delta);
     }
 
+    public int countActiveLoansForIsbn(String isbn) {
+        String norm = Book.normalizeIsbn(isbn);
+        int count = 0;
+        for (LoanRecord loan : loans) {
+            if (!loan.isReturned() && loan.getIsbn().equals(norm)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public boolean removeBook(String isbn) {
         String norm = Book.normalizeIsbn(isbn);
         Book existing = booksByIsbn.get(norm);
