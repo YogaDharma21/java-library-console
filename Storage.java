@@ -29,4 +29,15 @@ public class Storage {
         }
         return books;
     }
+
+    public static void saveCatalog(Path booksFile, Collection<Book> books) throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(booksFile, StandardCharsets.UTF_8)) {
+            writer.write("# isbn|title|author|category|year|totalCopies|availableCopies");
+            writer.newLine();
+            for (Book book : books) {
+                writer.write(book.toRecordLine());
+                writer.newLine();
+            }
+        }
+    }
 }
