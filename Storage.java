@@ -40,4 +40,30 @@ public class Storage {
             }
         }
     }
+
+    public static List<Member> loadMembers(Path membersFile) throws IOException {
+        List<Member> members = new ArrayList<>();
+        if (!Files.exists(membersFile)) {
+            return members;
+        }
+        for (String raw : Files.readAllLines(membersFile, StandardCharsets.UTF_8)) {
+            String trimmed = raw.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
+            members.add(Member.fromRecordLine(trimmed));
+        }
+        return members;
+    }
+
+    public static void saveMembers(Path membersFile, Collection<Member> members) throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(membersFile, StandardCharsets.UTF_8)) {
+            writer.write("# memberId|fullName|email|maxLoans|activeLoanCount|unpaidFeesCents");
+            writer.newLine();
+            for (Member member : members) {
+                writer.write(member.toRecordLine());
+                writer.newLine();
+            }
+        }
+    }
 }
