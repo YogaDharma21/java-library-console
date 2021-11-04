@@ -22,6 +22,9 @@ public class Storage {
         }
         for (String raw : Files.readAllLines(booksFile, StandardCharsets.UTF_8)) {
             String trimmed = raw.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
             books.add(Book.fromRecordLine(trimmed));
         }
         return books;
