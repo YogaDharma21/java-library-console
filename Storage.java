@@ -66,4 +66,30 @@ public class Storage {
             }
         }
     }
+
+    public static List<LoanRecord> loadLoans(Path loansFile) throws IOException {
+        List<LoanRecord> loans = new ArrayList<>();
+        if (!Files.exists(loansFile)) {
+            return loans;
+        }
+        for (String raw : Files.readAllLines(loansFile, StandardCharsets.UTF_8)) {
+            String trimmed = raw.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
+            loans.add(LoanRecord.fromRecordLine(trimmed));
+        }
+        return loans;
+    }
+
+    public static void saveLoans(Path loansFile, Collection<LoanRecord> loans) throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(loansFile, StandardCharsets.UTF_8)) {
+            writer.write("# loanId|isbn|memberId|borrowDate|dueDate|returnDate|dailyFineCents");
+            writer.newLine();
+            for (LoanRecord loan : loans) {
+                writer.write(loan.toRecordLine());
+                writer.newLine();
+            }
+        }
+    }
 }
