@@ -92,4 +92,25 @@ public class Storage {
             }
         }
     }
+
+    public static void saveLibraryState(Path dataDir, Library library) throws IOException {
+        Files.createDirectories(dataDir);
+        saveCatalog(dataDir.resolve(BOOKS_FILE), library.getAllBooks());
+        saveMembers(dataDir.resolve(MEMBERS_FILE), library.listMembers());
+        saveLoans(dataDir.resolve(LOANS_FILE), library.getLoans());
+    }
+
+    public static Library loadLibraryState(Path dataDir) throws IOException {
+        Library library = new Library();
+        for (Book book : loadCatalog(dataDir.resolve(BOOKS_FILE))) {
+            library.addBook(book);
+        }
+        for (Member member : loadMembers(dataDir.resolve(MEMBERS_FILE))) {
+            library.registerMember(member);
+        }
+        for (LoanRecord loan : loadLoans(dataDir.resolve(LOANS_FILE))) {
+            library.restoreLoan(loan);
+        }
+        return library;
+    }
 }
