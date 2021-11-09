@@ -31,6 +31,10 @@ public class Storage {
     }
 
     public static void saveCatalog(Path booksFile, Collection<Book> books) throws IOException {
+        Path parent = booksFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         try (BufferedWriter writer = Files.newBufferedWriter(booksFile, StandardCharsets.UTF_8)) {
             writer.write("# isbn|title|author|category|year|totalCopies|availableCopies");
             writer.newLine();
@@ -57,6 +61,10 @@ public class Storage {
     }
 
     public static void saveMembers(Path membersFile, Collection<Member> members) throws IOException {
+        Path parent = membersFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         try (BufferedWriter writer = Files.newBufferedWriter(membersFile, StandardCharsets.UTF_8)) {
             writer.write("# memberId|fullName|email|maxLoans|activeLoanCount|unpaidFeesCents");
             writer.newLine();
@@ -83,6 +91,10 @@ public class Storage {
     }
 
     public static void saveLoans(Path loansFile, Collection<LoanRecord> loans) throws IOException {
+        Path parent = loansFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         try (BufferedWriter writer = Files.newBufferedWriter(loansFile, StandardCharsets.UTF_8)) {
             writer.write("# loanId|isbn|memberId|borrowDate|dueDate|returnDate|dailyFineCents");
             writer.newLine();
