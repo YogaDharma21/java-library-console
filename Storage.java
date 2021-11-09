@@ -123,6 +123,7 @@ public class Storage {
         for (LoanRecord loan : loadLoans(dataDir.resolve(LOANS_FILE))) {
             library.restoreLoan(loan);
         }
+        library.syncNextLoanSequence();
         return library;
     }
 }
