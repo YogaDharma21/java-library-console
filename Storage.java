@@ -121,6 +121,9 @@ public class Storage {
             library.registerMember(member);
         }
         for (LoanRecord loan : loadLoans(dataDir.resolve(LOANS_FILE))) {
+            if (library.findBook(loan.getIsbn()) == null || library.findMember(loan.getMemberId()) == null) {
+                throw new IllegalStateException("Corrupt loan reference in storage: " + loan.getLoanId());
+            }
             library.restoreLoan(loan);
         }
         library.syncNextLoanSequence();
