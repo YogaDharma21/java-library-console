@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -128,5 +129,28 @@ public class Storage {
         }
         library.syncNextLoanSequence();
         return library;
+    }
+
+    public static void exportOverdueReport(Path outputFile, Library library, LocalDate asOfDate) throws IOException {
+        Path parent = outputFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        List<LoanRecord> overdue = library.listOverdueLoans(asOfDate);
+        try (BufferedWriter writer = Files.newBufferedWriter(outputFile, StandardCharsets.UTF_8)) {
+            writer.write("Overdue Report as of " + asOfDate);
+            writer.newLine();
+            writer.write("----------------------------------------");
+            writer.newLine();
+            if (overdue.isEmpty()) {
+                writer.write("No overdue loans.");
+                writer.newLine();
+            } else {
+                for (LoanRecord loan : overdue) {
+                    writer.write(loan.formatSummary(asOfDate));
+                    writer.newLine();
+                }
+            }
+        }
     }
 }
