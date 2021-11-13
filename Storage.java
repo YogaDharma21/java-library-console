@@ -16,17 +16,25 @@ public class Storage {
     private Storage() {
     }
 
-    public static List<Book> loadCatalog(Path booksFile) throws IOException {
-        List<Book> books = new ArrayList<>();
-        if (!Files.exists(booksFile)) {
-            return books;
+    private static List<String> readRecordLines(Path file) throws IOException {
+        List<String> lines = new ArrayList<>();
+        if (!Files.exists(file)) {
+            return lines;
         }
-        for (String raw : Files.readAllLines(booksFile, StandardCharsets.UTF_8)) {
-            String trimmed = raw.trim();
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+        for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            String cleaned = raw.trim();
+            if (cleaned.trim().isEmpty() || cleaned.trim().startsWith("#")) {
                 continue;
             }
-            books.add(Book.fromRecordLine(trimmed));
+            lines.add(cleaned);
+        }
+        return lines;
+    }
+
+    public static List<Book> loadCatalog(Path booksFile) throws IOException {
+        List<Book> books = new ArrayList<>();
+        for (String line : readRecordLines(booksFile)) {
+            books.add(Book.fromRecordLine(line));
         }
         return books;
     }
@@ -48,15 +56,8 @@ public class Storage {
 
     public static List<Member> loadMembers(Path membersFile) throws IOException {
         List<Member> members = new ArrayList<>();
-        if (!Files.exists(membersFile)) {
-            return members;
-        }
-        for (String raw : Files.readAllLines(membersFile, StandardCharsets.UTF_8)) {
-            String trimmed = raw.trim();
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                continue;
-            }
-            members.add(Member.fromRecordLine(trimmed));
+        for (String line : readRecordLines(membersFile)) {
+            members.add(Member.fromRecordLine(line));
         }
         return members;
     }
@@ -78,15 +79,8 @@ public class Storage {
 
     public static List<LoanRecord> loadLoans(Path loansFile) throws IOException {
         List<LoanRecord> loans = new ArrayList<>();
-        if (!Files.exists(loansFile)) {
-            return loans;
-        }
-        for (String raw : Files.readAllLines(loansFile, StandardCharsets.UTF_8)) {
-            String trimmed = raw.trim();
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                continue;
-            }
-            loans.add(LoanRecord.fromRecordLine(trimmed));
+        for (String line : readRecordLines(loansFile)) {
+            loans.add(LoanRecord.fromRecordLine(line));
         }
         return loans;
     }
