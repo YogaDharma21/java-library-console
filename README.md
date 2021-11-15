@@ -11,3 +11,7 @@ Object-oriented Java console application for managing a small library catalog, m
 - Default loan term is 14 days with a daily overdue fine of $0.50 (`50` cents/day).
 - Members cannot borrow when at their loan limit, holding an active loan for the same ISBN, or owing $10.00+ in fines.
 - Overdue loans cannot be renewed until returned.
+
+## Plain-Text Persistence
+- `data/books.txt`: Pipe-delimited catalog (`isbn|title|author|category|year|total|available`).
+- `data/members.txt` and `data/loans.txt`: Saved on exit or manual save via `Storage`.
