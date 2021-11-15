@@ -7,3 +7,7 @@
 978-1491950357|Designing Data-Intensive Applications|Martin Kleppmann|Systems|2017|2|2
 978-0131103627|The C Programming Language|Brian W. Kernighan|Programming|1988|2|2
 978-0596009205|Head First Java|Kathy Sierra|Programming|2005|4|4
+978-0321125217|Domain-Driven Design|Eric Evans|Architecture|2003|2|2
+978-0201485677|Refactoring|Martin Fowler|Software Engineering|1999|3|3
+978-1593279509|Eloquent JavaScript|Marijn Haverbeke|Web|2018|3|3
+978-0134494166|Clean Architecture|Robert C. Martin|Architecture|2017|2|2
