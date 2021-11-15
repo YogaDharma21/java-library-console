@@ -22,7 +22,7 @@ public class Storage {
             return lines;
         }
         for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-            String cleaned = raw.trim();
+            String cleaned = raw.replace("\r", "");
             if (cleaned.trim().isEmpty() || cleaned.trim().startsWith("#")) {
                 continue;
             }
