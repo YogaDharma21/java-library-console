@@ -16,6 +16,32 @@ public class Main {
             System.err.println("Failed to load library data: " + ex.getMessage());
             return;
         }
-        System.out.println("Loaded books: " + library.getAllBooks().size());
+        try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
+            boolean running = true;
+            while (running) {
+                printMenu(activeDate);
+                System.out.print("Choose option: ");
+                int choice = Integer.parseInt(scanner.nextLine().trim());
+                try {
+                    switch (choice) {
+                        case 0:
+                            running = false;
+                            System.out.println("Goodbye.");
+                            break;
+                        default:
+                            System.out.println("Invalid option.");
+                            break;
+                    }
+                } catch (Exception ex) {
+                    System.out.println("Error: " + ex.getMessage());
+                }
+            }
+        }
+    }
+
+    private static void printMenu(LocalDate activeDate) {
+        System.out.println();
+        System.out.println("=== Library Console (" + activeDate + ") ===");
+        System.out.println("0. Exit");
     }
 }
