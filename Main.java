@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -24,6 +25,12 @@ public class Main {
                 int choice = Integer.parseInt(scanner.nextLine().trim());
                 try {
                     switch (choice) {
+                        case 1:
+                            listBooks(library);
+                            break;
+                        case 2:
+                            searchBooks(scanner, library);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -42,6 +49,31 @@ public class Main {
     private static void printMenu(LocalDate activeDate) {
         System.out.println();
         System.out.println("=== Library Console (" + activeDate + ") ===");
+        System.out.println("1. List all books");
+        System.out.println("2. Search books");
         System.out.println("0. Exit");
+    }
+
+    private static void listBooks(Library library) {
+        List<Book> books = library.listBooksSortedByTitle();
+        if (books.isEmpty()) {
+            System.out.println("Catalog is empty.");
+            return;
+        }
+        for (Book book : books) {
+            System.out.println(book.formatRow());
+        }
+    }
+
+    private static void searchBooks(Scanner scanner, Library library) {
+        System.out.print("Keyword: "); String query = scanner.nextLine().trim();
+        List<Book> matches = library.searchBooks(query);
+        if (matches.isEmpty()) {
+            System.out.println("No matching books found.");
+            return;
+        }
+        for (Book book : matches) {
+            System.out.println(book.formatRow());
+        }
     }
 }
