@@ -37,6 +37,12 @@ public class Main {
                         case 4:
                             restockBook(scanner, library);
                             break;
+                        case 5:
+                            registerMember(scanner, library);
+                            break;
+                        case 6:
+                            listMembers(library);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -59,6 +65,8 @@ public class Main {
         System.out.println("2. Search books");
         System.out.println("3. Add new book");
         System.out.println("4. Restock book copies");
+        System.out.println("5. Register member");
+        System.out.println("6. List members");
         System.out.println("0. Exit");
     }
 
@@ -101,5 +109,24 @@ public class Main {
         System.out.print("Additional copies: "); int delta = Integer.parseInt(scanner.nextLine().trim());
         library.addBookCopies(isbn, delta);
         System.out.println("Copies updated.");
+    }
+
+    private static void registerMember(Scanner scanner, Library library) {
+        System.out.print("Member ID: "); String id = scanner.nextLine().trim();
+        System.out.print("Full name: "); String name = scanner.nextLine().trim();
+        System.out.print("Email: "); String email = scanner.nextLine().trim();
+        library.registerMember(new Member(id, name, email));
+        System.out.println("Member registered.");
+    }
+
+    private static void listMembers(Library library) {
+        List<Member> members = library.listMembers();
+        if (members.isEmpty()) {
+            System.out.println("No members registered.");
+            return;
+        }
+        for (Member member : members) {
+            System.out.println(member.formatSummary());
+        }
     }
 }
