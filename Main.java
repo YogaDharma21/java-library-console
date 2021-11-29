@@ -31,6 +31,12 @@ public class Main {
                         case 2:
                             searchBooks(scanner, library);
                             break;
+                        case 3:
+                            addNewBook(scanner, library);
+                            break;
+                        case 4:
+                            restockBook(scanner, library);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -51,6 +57,8 @@ public class Main {
         System.out.println("=== Library Console (" + activeDate + ") ===");
         System.out.println("1. List all books");
         System.out.println("2. Search books");
+        System.out.println("3. Add new book");
+        System.out.println("4. Restock book copies");
         System.out.println("0. Exit");
     }
 
@@ -75,5 +83,23 @@ public class Main {
         for (Book book : matches) {
             System.out.println(book.formatRow());
         }
+    }
+
+    private static void addNewBook(Scanner scanner, Library library) {
+        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
+        System.out.print("Title: "); String title = scanner.nextLine().trim();
+        System.out.print("Author: "); String author = scanner.nextLine().trim();
+        System.out.print("Category: "); String category = scanner.nextLine().trim();
+        System.out.print("Publication year: "); int year = Integer.parseInt(scanner.nextLine().trim());
+        System.out.print("Copies: "); int copies = Integer.parseInt(scanner.nextLine().trim());
+        library.addBook(new Book(isbn, title, author, category, year, copies));
+        System.out.println("Book added.");
+    }
+
+    private static void restockBook(Scanner scanner, Library library) {
+        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
+        System.out.print("Additional copies: "); int delta = Integer.parseInt(scanner.nextLine().trim());
+        library.addBookCopies(isbn, delta);
+        System.out.println("Copies updated.");
     }
 }
