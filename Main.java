@@ -43,6 +43,9 @@ public class Main {
                         case 6:
                             listMembers(library);
                             break;
+                        case 7:
+                            borrowBook(scanner, library, activeDate);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -67,6 +70,7 @@ public class Main {
         System.out.println("4. Restock book copies");
         System.out.println("5. Register member");
         System.out.println("6. List members");
+        System.out.println("7. Borrow book");
         System.out.println("0. Exit");
     }
 
@@ -128,5 +132,15 @@ public class Main {
         for (Member member : members) {
             System.out.println(member.formatSummary());
         }
+    }
+
+    private static void borrowBook(Scanner scanner, Library library, LocalDate defaultDate) {
+        System.out.print("Member ID: "); String memberId = scanner.nextLine().trim();
+        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
+        System.out.print("Borrow date (blank for " + defaultDate + "): ");
+        String rawDate = scanner.nextLine().trim();
+        LocalDate date = rawDate.isEmpty() ? defaultDate : LocalDate.parse(rawDate);
+        LoanRecord loan = library.borrowBook(memberId, isbn, date);
+        System.out.println("Issued " + loan.getLoanId() + ", due " + loan.getDueDate());
     }
 }
