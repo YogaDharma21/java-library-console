@@ -46,6 +46,9 @@ public class Main {
                         case 7:
                             borrowBook(scanner, library, activeDate);
                             break;
+                        case 8:
+                            returnBook(scanner, library, activeDate);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -71,6 +74,7 @@ public class Main {
         System.out.println("5. Register member");
         System.out.println("6. List members");
         System.out.println("7. Borrow book");
+        System.out.println("8. Return book");
         System.out.println("0. Exit");
     }
 
@@ -142,5 +146,14 @@ public class Main {
         LocalDate date = rawDate.isEmpty() ? defaultDate : LocalDate.parse(rawDate);
         LoanRecord loan = library.borrowBook(memberId, isbn, date);
         System.out.println("Issued " + loan.getLoanId() + ", due " + loan.getDueDate());
+    }
+
+    private static void returnBook(Scanner scanner, Library library, LocalDate defaultDate) {
+        System.out.print("Loan ID: "); String loanId = scanner.nextLine().trim();
+        System.out.print("Return date (blank for " + defaultDate + "): ");
+        String rawDate = scanner.nextLine().trim();
+        LocalDate date = rawDate.isEmpty() ? defaultDate : LocalDate.parse(rawDate);
+        long fee = library.returnBook(loanId, date);
+        System.out.println("Returned " + loanId + ". Overdue fee: " + Library.formatCents(fee));
     }
 }
