@@ -52,6 +52,9 @@ public class Main {
                         case 9:
                             renewLoan(scanner, library, activeDate);
                             break;
+                        case 10:
+                            viewLoans(library, activeDate);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -79,6 +82,7 @@ public class Main {
         System.out.println("7. Borrow book");
         System.out.println("8. Return book");
         System.out.println("9. Renew loan");
+        System.out.println("10. View active and overdue loans");
         System.out.println("0. Exit");
     }
 
@@ -166,5 +170,18 @@ public class Main {
         System.out.print("Extra days (1-14): "); int extraDays = Integer.parseInt(scanner.nextLine().trim());
         LocalDate newDue = library.renewLoan(loanId, extraDays, activeDate);
         System.out.println("Renewed " + loanId + " to due date " + newDue);
+    }
+
+    private static void viewLoans(Library library, LocalDate activeDate) {
+        List<LoanRecord> active = library.listActiveLoans();
+        System.out.println("--- Active Loans (" + active.size() + ") ---");
+        for (LoanRecord loan : active) {
+            System.out.println(loan.formatSummary(activeDate));
+        }
+        List<LoanRecord> overdue = library.listOverdueLoans(activeDate);
+        System.out.println("--- Overdue Loans (" + overdue.size() + ") ---");
+        for (LoanRecord loan : overdue) {
+            System.out.println(loan.formatSummary(activeDate));
+        }
     }
 }
