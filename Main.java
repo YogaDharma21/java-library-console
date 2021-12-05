@@ -58,6 +58,11 @@ public class Main {
                         case 11:
                             payFine(scanner, library);
                             break;
+                        case 12:
+                            System.out.println(library.buildReport(activeDate));
+                            Storage.exportOverdueReport(dataDir.resolve("overdue-report.txt"), library, activeDate);
+                            System.out.println("Exported overdue report to " + dataDir.resolve("overdue-report.txt"));
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -87,6 +92,7 @@ public class Main {
         System.out.println("9. Renew loan");
         System.out.println("10. View active and overdue loans");
         System.out.println("11. Pay member fine");
+        System.out.println("12. Summary & export overdue report");
         System.out.println("0. Exit");
     }
 
