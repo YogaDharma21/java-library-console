@@ -55,6 +55,9 @@ public class Main {
                         case 10:
                             viewLoans(library, activeDate);
                             break;
+                        case 11:
+                            payFine(scanner, library);
+                            break;
                         case 0:
                             running = false;
                             System.out.println("Goodbye.");
@@ -83,6 +86,7 @@ public class Main {
         System.out.println("8. Return book");
         System.out.println("9. Renew loan");
         System.out.println("10. View active and overdue loans");
+        System.out.println("11. Pay member fine");
         System.out.println("0. Exit");
     }
 
@@ -183,5 +187,12 @@ public class Main {
         for (LoanRecord loan : overdue) {
             System.out.println(loan.formatSummary(activeDate));
         }
+    }
+
+    private static void payFine(Scanner scanner, Library library) {
+        System.out.print("Member ID: "); String memberId = scanner.nextLine().trim();
+        System.out.print("Payment amount in cents: "); int cents = Integer.parseInt(scanner.nextLine().trim());
+        long remaining = library.payMemberFine(memberId, cents);
+        System.out.println("Remaining unpaid balance: " + Library.formatCents(remaining));
     }
 }
