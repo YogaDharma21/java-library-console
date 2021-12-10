@@ -11,6 +11,18 @@ public class Main {
     public static void main(String[] args) {
         Path dataDir = Paths.get("data");
         LocalDate activeDate = LocalDate.now();
+        for (int i = 0; i < args.length; i++) {
+            if ("--data-dir".equals(args[i]) && i + 1 < args.length) {
+                dataDir = Paths.get(args[++i]);
+            } else if ("--date".equals(args[i]) && i + 1 < args.length) {
+                try {
+                    activeDate = LocalDate.parse(args[++i]);
+                } catch (DateTimeParseException ex) {
+                    System.err.println("Invalid --date value (expected YYYY-MM-DD): " + ex.getMessage());
+                    System.exit(1);
+                }
+            }
+        }
         Library library;
         try {
             library = Storage.loadLibraryState(dataDir);
