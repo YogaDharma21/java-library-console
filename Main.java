@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -22,7 +23,7 @@ public class Main {
             while (running) {
                 printMenu(activeDate);
                 System.out.print("Choose option: ");
-                int choice = Integer.parseInt(scanner.nextLine().trim());
+                int choice = parseMenuInt(scanner.nextLine());
                 try {
                     switch (choice) {
                         case 1:
@@ -94,6 +95,14 @@ public class Main {
         System.out.println("11. Pay member fine");
         System.out.println("12. Summary & export overdue report");
         System.out.println("0. Exit");
+    }
+
+    private static int parseMenuInt(String raw) {
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
     }
 
     private static void listBooks(Library library) {
