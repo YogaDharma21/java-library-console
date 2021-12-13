@@ -11,6 +11,7 @@ public class Main {
     public static void main(String[] args) {
         Path dataDir = Paths.get("data");
         LocalDate activeDate = LocalDate.now();
+        boolean reportOnly = false;
         for (int i = 0; i < args.length; i++) {
             if ("--data-dir".equals(args[i]) && i + 1 < args.length) {
                 dataDir = Paths.get(args[++i]);
@@ -21,6 +22,8 @@ public class Main {
                     System.err.println("Invalid --date value (expected YYYY-MM-DD): " + ex.getMessage());
                     System.exit(1);
                 }
+            } else if ("--report".equals(args[i])) {
+                reportOnly = true;
             }
         }
         Library library;
@@ -28,6 +31,10 @@ public class Main {
             library = Storage.loadLibraryState(dataDir);
         } catch (IOException ex) {
             System.err.println("Failed to load library data: " + ex.getMessage());
+            return;
+        }
+        if (reportOnly) {
+            System.out.println(library.buildReport(activeDate));
             return;
         }
         try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
