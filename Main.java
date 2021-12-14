@@ -83,9 +83,14 @@ public class Main {
                             Storage.exportOverdueReport(dataDir.resolve("overdue-report.txt"), library, activeDate);
                             System.out.println("Exported overdue report to " + dataDir.resolve("overdue-report.txt"));
                             break;
+                        case 13:
+                            Storage.saveLibraryState(dataDir, library);
+                            System.out.println("Saved library state to " + dataDir);
+                            break;
                         case 0:
+                            Storage.saveLibraryState(dataDir, library);
                             running = false;
-                            System.out.println("Goodbye.");
+                            System.out.println("Saved and exiting.");
                             break;
                         default:
                             System.out.println("Invalid option.");
@@ -113,6 +118,7 @@ public class Main {
         System.out.println("10. View active and overdue loans");
         System.out.println("11. Pay member fine");
         System.out.println("12. Summary & export overdue report");
+        System.out.println("13. Save state now");
         System.out.println("0. Exit");
     }
 
