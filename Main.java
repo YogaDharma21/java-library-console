@@ -41,8 +41,7 @@ public class Main {
             boolean running = true;
             while (running) {
                 printMenu(activeDate);
-                System.out.print("Choose option: ");
-                int choice = parseMenuInt(scanner.nextLine());
+                int choice = readInt(scanner, "Choose option: ", -1);
                 try {
                     switch (choice) {
                         case 1:
@@ -122,11 +121,31 @@ public class Main {
         System.out.println("0. Exit");
     }
 
-    private static int parseMenuInt(String raw) {
+    private static String readNonBlank(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
+
+    private static int readInt(Scanner scanner, String prompt, int fallback) {
+        System.out.print(prompt);
+        String raw = scanner.nextLine().trim();
         try {
-            return Integer.parseInt(raw.trim());
+            return Integer.parseInt(raw);
         } catch (NumberFormatException ex) {
-            return -1;
+            return fallback;
+        }
+    }
+
+    private static LocalDate readDateOrDefault(Scanner scanner, String prompt, LocalDate fallback) {
+        System.out.print(prompt);
+        String raw = scanner.nextLine().trim();
+        if (raw.isEmpty()) {
+            return fallback;
+        }
+        try {
+            return LocalDate.parse(raw);
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("Invalid date format, expected YYYY-MM-DD");
         }
     }
 
@@ -142,7 +161,7 @@ public class Main {
     }
 
     private static void searchBooks(Scanner scanner, Library library) {
-        System.out.print("Keyword: "); String query = scanner.nextLine().trim();
+        String query = readNonBlank(scanner, "Keyword: ");
         List<Book> matches = library.searchBooks(query);
         if (matches.isEmpty()) {
             System.out.println("No matching books found.");
@@ -154,27 +173,27 @@ public class Main {
     }
 
     private static void addNewBook(Scanner scanner, Library library) {
-        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
-        System.out.print("Title: "); String title = scanner.nextLine().trim();
-        System.out.print("Author: "); String author = scanner.nextLine().trim();
-        System.out.print("Category: "); String category = scanner.nextLine().trim();
-        System.out.print("Publication year: "); int year = Integer.parseInt(scanner.nextLine().trim());
-        System.out.print("Copies: "); int copies = Integer.parseInt(scanner.nextLine().trim());
+        String isbn = readNonBlank(scanner, "ISBN: ");
+        String title = readNonBlank(scanner, "Title: ");
+        String author = readNonBlank(scanner, "Author: ");
+        String category = readNonBlank(scanner, "Category: ");
+        int year = readInt(scanner, "Publication year: ", 0);
+        int copies = readInt(scanner, "Copies: ", 0);
         library.addBook(new Book(isbn, title, author, category, year, copies));
         System.out.println("Book added.");
     }
 
     private static void restockBook(Scanner scanner, Library library) {
-        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
-        System.out.print("Additional copies: "); int delta = Integer.parseInt(scanner.nextLine().trim());
+        String isbn = readNonBlank(scanner, "ISBN: ");
+        int delta = readInt(scanner, "Additional copies: ", 0);
         library.addBookCopies(isbn, delta);
         System.out.println("Copies updated.");
     }
 
     private static void registerMember(Scanner scanner, Library library) {
-        System.out.print("Member ID: "); String id = scanner.nextLine().trim();
-        System.out.print("Full name: "); String name = scanner.nextLine().trim();
-        System.out.print("Email: "); String email = scanner.nextLine().trim();
+        String id = readNonBlank(scanner, "Member ID: ");
+        String name = readNonBlank(scanner, "Full name: ");
+        String email = readNonBlank(scanner, "Email: ");
         library.registerMember(new Member(id, name, email));
         System.out.println("Member registered.");
     }
@@ -191,27 +210,23 @@ public class Main {
     }
 
     private static void borrowBook(Scanner scanner, Library library, LocalDate defaultDate) {
-        System.out.print("Member ID: "); String memberId = scanner.nextLine().trim();
-        System.out.print("ISBN: "); String isbn = scanner.nextLine().trim();
-        System.out.print("Borrow date (blank for " + defaultDate + "): ");
-        String rawDate = scanner.nextLine().trim();
-        LocalDate date = rawDate.isEmpty() ? defaultDate : LocalDate.parse(rawDate);
+        String memberId = readNonBlank(scanner, "Member ID: ");
+        String isbn = readNonBlank(scanner, "ISBN: ");
+        LocalDate date = readDateOrDefault(scanner, "Borrow date (blank for " + defaultDate + "): ", defaultDate);
         LoanRecord loan = library.borrowBook(memberId, isbn, date);
         System.out.println("Issued " + loan.getLoanId() + ", due " + loan.getDueDate());
     }
 
     private static void returnBook(Scanner scanner, Library library, LocalDate defaultDate) {
-        System.out.print("Loan ID: "); String loanId = scanner.nextLine().trim();
-        System.out.print("Return date (blank for " + defaultDate + "): ");
-        String rawDate = scanner.nextLine().trim();
-        LocalDate date = rawDate.isEmpty() ? defaultDate : LocalDate.parse(rawDate);
+        String loanId = readNonBlank(scanner, "Loan ID: ");
+        LocalDate date = readDateOrDefault(scanner, "Return date (blank for " + defaultDate + "): ", defaultDate);
         long fee = library.returnBook(loanId, date);
         System.out.println("Returned " + loanId + ". Overdue fee: " + Library.formatCents(fee));
     }
 
     private static void renewLoan(Scanner scanner, Library library, LocalDate activeDate) {
-        System.out.print("Loan ID: "); String loanId = scanner.nextLine().trim();
-        System.out.print("Extra days (1-14): "); int extraDays = Integer.parseInt(scanner.nextLine().trim());
+        String loanId = readNonBlank(scanner, "Loan ID: ");
+        int extraDays = readInt(scanner, "Extra days (1-14): ", 7);
         LocalDate newDue = library.renewLoan(loanId, extraDays, activeDate);
         System.out.println("Renewed " + loanId + " to due date " + newDue);
     }
@@ -230,8 +245,8 @@ public class Main {
     }
 
     private static void payFine(Scanner scanner, Library library) {
-        System.out.print("Member ID: "); String memberId = scanner.nextLine().trim();
-        System.out.print("Payment amount in cents: "); int cents = Integer.parseInt(scanner.nextLine().trim());
+        String memberId = readNonBlank(scanner, "Member ID: ");
+        int cents = readInt(scanner, "Payment amount in cents: ", 0);
         long remaining = library.payMemberFine(memberId, cents);
         System.out.println("Remaining unpaid balance: " + Library.formatCents(remaining));
     }
