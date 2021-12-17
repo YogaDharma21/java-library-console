@@ -5,3 +5,6 @@ build/
 .idea/
 *.iml
 .vscode/
+data/members.txt
+data/loans.txt
+data/overdue-report.txt
