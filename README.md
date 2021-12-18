@@ -15,3 +15,8 @@ Object-oriented Java console application for managing a small library catalog, m
 ## Plain-Text Persistence
 - `data/books.txt`: Pipe-delimited catalog (`isbn|title|author|category|year|total|available`).
 - `data/members.txt` and `data/loans.txt`: Saved on exit or manual save via `Storage`.
+
+## CLI Flags
+- `--data-dir <path>`: Load and save catalog/ledger files from a custom directory (default `data`).
+- `--date <YYYY-MM-DD>`: Override inspection date for overdue and fine checks.
+- `--report`: Print library summary report and exit without entering interactive menu.
