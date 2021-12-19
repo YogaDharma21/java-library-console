@@ -11,6 +11,7 @@ public class LibraryTest {
     private static int assertionsPassed = 0;
 
     public static void main(String[] args) throws Exception {
+        testBookValidationAndCopies();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -51,5 +52,17 @@ public class LibraryTest {
                 Files.deleteIfExists(p);
             }
         }
+    }
+
+    private static void testBookValidationAndCopies() {
+        Book book = new Book("978-0134685991", "Effective Java", "Joshua Bloch", "Programming", 2018, 2);
+        assertEquals(2, book.getAvailableCopies(), "Initial available copies");
+        book.checkoutCopy();
+        assertEquals(1, book.getAvailableCopies(), "Available copies after checkout");
+        book.returnCopy();
+        assertEquals(2, book.getAvailableCopies(), "Available copies after return");
+        assertThrows(IllegalStateException.class, book::returnCopy, "Cannot return past totalCopies");
+        assertThrows(IllegalArgumentException.class, () -> new Book("", "Title", "Author", "Tech", 2020, 1), "Blank ISBN rejected");
+        assertThrows(IllegalArgumentException.class, () -> new Book("123", "Title", "Author", "Tech", 2020, 0), "Zero copies rejected");
     }
 }
