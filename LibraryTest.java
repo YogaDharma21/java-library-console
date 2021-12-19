@@ -12,6 +12,7 @@ public class LibraryTest {
 
     public static void main(String[] args) throws Exception {
         testBookValidationAndCopies();
+        testMemberValidationAndCap();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -64,5 +65,15 @@ public class LibraryTest {
         assertThrows(IllegalStateException.class, book::returnCopy, "Cannot return past totalCopies");
         assertThrows(IllegalArgumentException.class, () -> new Book("", "Title", "Author", "Tech", 2020, 1), "Blank ISBN rejected");
         assertThrows(IllegalArgumentException.class, () -> new Book("123", "Title", "Author", "Tech", 2020, 0), "Zero copies rejected");
+    }
+
+    private static void testMemberValidationAndCap() {
+        Member member = new Member("M-101", "Alya Putri", "alya@example.com", 2, 0, 0L);
+        assertTrue(member.canBorrow(), "Member starts eligible to borrow");
+        member.incrementLoans();
+        member.incrementLoans();
+        assertTrue(!member.canBorrow(), "Member reaches max loan limit at 2");
+        assertThrows(IllegalStateException.class, member::incrementLoans, "Exceeding maxLoans rejected");
+        assertThrows(IllegalArgumentException.class, () -> new Member("M-102", "No Email", "invalid"), "Invalid email rejected");
     }
 }
