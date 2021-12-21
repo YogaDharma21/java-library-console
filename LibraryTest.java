@@ -13,6 +13,7 @@ public class LibraryTest {
     public static void main(String[] args) throws Exception {
         testBookValidationAndCopies();
         testMemberValidationAndCap();
+        testDuplicateGuards();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -75,5 +76,16 @@ public class LibraryTest {
         assertTrue(!member.canBorrow(), "Member reaches max loan limit at 2");
         assertThrows(IllegalStateException.class, member::incrementLoans, "Exceeding maxLoans rejected");
         assertThrows(IllegalArgumentException.class, () -> new Member("M-102", "No Email", "invalid"), "Invalid email rejected");
+    }
+
+    private static void testDuplicateGuards() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0132350884", "Clean Code", "Robert C. Martin", "SE", 2008, 3));
+        assertThrows(IllegalArgumentException.class, () -> lib.addBook(new Book("978-0132350884", "Clean Code", "Robert C. Martin", "SE", 2008, 1)), "Duplicate ISBN rejected");
+        lib.registerMember(new Member("M-101", "Alya Putri", "alya@example.com"));
+        assertThrows(IllegalArgumentException.class, () -> lib.registerMember(new Member("m-101", "Duplicate", "dup@example.com")), "Duplicate member ID rejected");
+        LocalDate day = LocalDate.of(2021, 10, 1);
+        lib.borrowBook("M-101", "978-0132350884", day);
+        assertThrows(IllegalStateException.class, () -> lib.borrowBook("M-101", "978-0132350884", day), "Duplicate active borrow of same ISBN rejected");
     }
 }
