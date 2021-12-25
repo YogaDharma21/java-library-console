@@ -14,6 +14,7 @@ public class LibraryTest {
         testBookValidationAndCopies();
         testMemberValidationAndCap();
         testDuplicateGuards();
+        testBorrowAndReturnLifecycle();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -87,5 +88,22 @@ public class LibraryTest {
         LocalDate day = LocalDate.of(2021, 10, 1);
         lib.borrowBook("M-101", "978-0132350884", day);
         assertThrows(IllegalStateException.class, () -> lib.borrowBook("M-101", "978-0132350884", day), "Duplicate active borrow of same ISBN rejected");
+    }
+
+    private static void testBorrowAndReturnLifecycle() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0134685991", "Effective Java", "Joshua Bloch", "Programming", 2018, 2));
+        lib.registerMember(new Member("M-201", "Bima Pratama", "bima@example.com"));
+        LocalDate borrowDay = LocalDate.of(2021, 11, 1);
+        LoanRecord loan = lib.borrowBook("M-201", "978-0134685991", borrowDay);
+        assertEquals("LN-0001", loan.getLoanId(), "Sequential loan ID");
+        assertEquals(LocalDate.of(2021, 11, 15), loan.getDueDate(), "14-day due date");
+        assertEquals(1, lib.findBook("978-0134685991").getAvailableCopies(), "Copy deducted on borrow");
+        assertEquals(1, lib.findMember("M-201").getActiveLoanCount(), "Active loan incremented");
+        long fee = lib.returnBook("LN-0001", LocalDate.of(2021, 11, 10));
+        assertEquals(0L, fee, "On-time return has zero fee");
+        assertEquals(2, lib.findBook("978-0134685991").getAvailableCopies(), "Copy restored on return");
+        assertEquals(0, lib.findMember("M-201").getActiveLoanCount(), "Active loan decremented");
+        assertThrows(IllegalStateException.class, () -> lib.returnBook("LN-0001", LocalDate.of(2021, 11, 11)), "Double return rejected");
     }
 }
