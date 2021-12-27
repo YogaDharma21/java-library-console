@@ -15,6 +15,7 @@ public class LibraryTest {
         testMemberValidationAndCap();
         testDuplicateGuards();
         testBorrowAndReturnLifecycle();
+        testOverdueDaysAndFees();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -105,5 +106,21 @@ public class LibraryTest {
         assertEquals(2, lib.findBook("978-0134685991").getAvailableCopies(), "Copy restored on return");
         assertEquals(0, lib.findMember("M-201").getActiveLoanCount(), "Active loan decremented");
         assertThrows(IllegalStateException.class, () -> lib.returnBook("LN-0001", LocalDate.of(2021, 11, 11)), "Double return rejected");
+    }
+
+    private static void testOverdueDaysAndFees() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0201633610", "Design Patterns", "Erich Gamma", "Architecture", 1994, 1));
+        lib.registerMember(new Member("M-301", "Citra Sari", "citra@example.com"));
+        LocalDate borrowDay = LocalDate.of(2021, 11, 1);
+        LoanRecord loan = lib.borrowBook("M-301", "978-0201633610", borrowDay);
+        LocalDate fiveDaysLate = LocalDate.of(2021, 11, 20);
+        assertEquals(5L, loan.overdueDays(fiveDaysLate), "Overdue day calculation");
+        assertTrue(loan.isOverdue(fiveDaysLate), "Loan flagged overdue");
+        assertEquals(250L, loan.calculateOverdueFeeCents(fiveDaysLate), "5 days * $0.50 = 250 cents");
+        long assessed = lib.returnBook(loan.getLoanId(), fiveDaysLate);
+        assertEquals(250L, assessed, "Assessed overdue fee on return");
+        assertEquals(250L, lib.findMember("M-301").getUnpaidFeesCents(), "Member balance updated");
+        assertEquals(5L, loan.overdueDays(LocalDate.of(2021, 12, 30)), "Returned loan overdue days stays frozen at return date");
     }
 }
