@@ -17,6 +17,7 @@ public class LibraryTest {
         testBorrowAndReturnLifecycle();
         testOverdueDaysAndFees();
         testRenewalGuards();
+        testFinePaymentAndBlockThreshold();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -134,5 +135,21 @@ public class LibraryTest {
         LocalDate renewedDue = lib.renewLoan(loan.getLoanId(), 7, LocalDate.of(2021, 12, 10));
         assertEquals(LocalDate.of(2021, 12, 22), renewedDue, "On-time renewal extends due date");
         assertThrows(IllegalStateException.class, () -> lib.renewLoan(loan.getLoanId(), 7, LocalDate.of(2021, 12, 25)), "Overdue loan renewal blocked");
+    }
+
+    private static void testFinePaymentAndBlockThreshold() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0134685991", "Effective Java", "Joshua Bloch", "Programming", 2018, 2));
+        lib.addBook(new Book("978-0132350884", "Clean Code", "Robert C. Martin", "SE", 2008, 2));
+        Member member = new Member("M-501", "Eka Kusuma", "eka@example.com");
+        lib.registerMember(member);
+        member.addFineCents(1200L);
+        assertThrows(IllegalStateException.class, () -> lib.borrowBook("M-501", "978-0134685991", LocalDate.of(2022, 1, 5)), "Borrowing blocked above fine threshold");
+        assertThrows(IllegalArgumentException.class, () -> lib.payMemberFine("M-501", -50L), "Negative fine payment rejected");
+        assertThrows(IllegalArgumentException.class, () -> lib.payMemberFine("M-501", 2000L), "Overpayment rejected");
+        long left = lib.payMemberFine("M-501", 500L);
+        assertEquals(700L, left, "Partial fine payment updates balance");
+        LoanRecord ok = lib.borrowBook("M-501", "978-0134685991", LocalDate.of(2022, 1, 5));
+        assertEquals("LN-0001", ok.getLoanId(), "Borrow allowed once balance drops below threshold");
     }
 }
