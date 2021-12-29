@@ -16,6 +16,7 @@ public class LibraryTest {
         testDuplicateGuards();
         testBorrowAndReturnLifecycle();
         testOverdueDaysAndFees();
+        testRenewalGuards();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -122,5 +123,16 @@ public class LibraryTest {
         assertEquals(250L, assessed, "Assessed overdue fee on return");
         assertEquals(250L, lib.findMember("M-301").getUnpaidFeesCents(), "Member balance updated");
         assertEquals(5L, loan.overdueDays(LocalDate.of(2021, 12, 30)), "Returned loan overdue days stays frozen at return date");
+    }
+
+    private static void testRenewalGuards() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0135957059", "The Pragmatic Programmer", "David Thomas", "SE", 2019, 1));
+        lib.registerMember(new Member("M-401", "Dodi Wijaya", "dodi@example.com"));
+        LocalDate borrowDay = LocalDate.of(2021, 12, 1);
+        LoanRecord loan = lib.borrowBook("M-401", "978-0135957059", borrowDay);
+        LocalDate renewedDue = lib.renewLoan(loan.getLoanId(), 7, LocalDate.of(2021, 12, 10));
+        assertEquals(LocalDate.of(2021, 12, 22), renewedDue, "On-time renewal extends due date");
+        assertThrows(IllegalStateException.class, () -> lib.renewLoan(loan.getLoanId(), 7, LocalDate.of(2021, 12, 25)), "Overdue loan renewal blocked");
     }
 }
