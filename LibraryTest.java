@@ -18,6 +18,7 @@ public class LibraryTest {
         testOverdueDaysAndFees();
         testRenewalGuards();
         testFinePaymentAndBlockThreshold();
+        testStorageRoundTrip();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -151,5 +152,31 @@ public class LibraryTest {
         assertEquals(700L, left, "Partial fine payment updates balance");
         LoanRecord ok = lib.borrowBook("M-501", "978-0134685991", LocalDate.of(2022, 1, 5));
         assertEquals("LN-0001", ok.getLoanId(), "Borrow allowed once balance drops below threshold");
+    }
+
+    private static void testStorageRoundTrip() throws IOException {
+        Path tmpDir = Files.createTempDirectory("java-library-test-");
+        {
+            Library original = new Library();
+            original.addBook(new Book("978-0134685991", "Effective Java", "Joshua Bloch", "Programming", 2018, 3));
+            original.addBook(new Book("978-0132350884", "Clean Code", "Robert C. Martin", "SE", 2008, 2));
+            original.registerMember(new Member("M-601", "Farah Nabila", "farah@example.com"));
+            LoanRecord l1 = original.borrowBook("M-601", "978-0134685991", LocalDate.of(2021, 12, 1));
+            original.borrowBook("M-601", "978-0132350884", LocalDate.of(2021, 12, 5));
+            original.returnBook(l1.getLoanId(), LocalDate.of(2021, 12, 18));
+
+            Storage.saveLibraryState(tmpDir, original);
+            Library reloaded = Storage.loadLibraryState(tmpDir);
+
+            assertEquals(2, reloaded.getAllBooks().size(), "Reloaded book count");
+            assertEquals(3, reloaded.findBook("978-0134685991").getAvailableCopies(), "Returned copy persisted");
+            assertEquals(1, reloaded.findBook("978-0132350884").getAvailableCopies(), "Borrowed copy persisted");
+            assertEquals(150L, reloaded.findMember("M-601").getUnpaidFeesCents(), "Overdue fine balance persisted");
+            assertEquals(1, reloaded.listActiveLoans().size(), "Active loans count persisted");
+            assertEquals(2, reloaded.getLoans().size(), "Total loan history persisted");
+            LoanRecord next = reloaded.borrowBook("M-601", "978-0134685991", LocalDate.of(2021, 12, 20));
+            assertEquals("LN-0003", next.getLoanId(), "Sequential loan ID continues cleanly after reload");
+        }
+        deleteTree(tmpDir);
     }
 }
