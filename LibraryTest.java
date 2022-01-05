@@ -20,6 +20,7 @@ public class LibraryTest {
         testFinePaymentAndBlockThreshold();
         testStorageRoundTrip();
         testSeededCatalogFixture();
+        testOverdueReportExport();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -188,5 +189,20 @@ public class LibraryTest {
         }
         List<Book> catalog = Storage.loadCatalog(fixture);
         assertTrue(catalog.size() >= 10, "Seeded data/books.txt loads at least 10 books");
+    }
+
+    private static void testOverdueReportExport() throws IOException {
+        Path tmpDir = Files.createTempDirectory("java-library-report-");
+        {
+            Library lib = new Library();
+            lib.addBook(new Book("978-0201633610", "Design Patterns", "Erich Gamma", "Architecture", 1994, 1));
+            lib.registerMember(new Member("M-701", "Gilang Ramadhan", "gilang@example.com"));
+            lib.borrowBook("M-701", "978-0201633610", LocalDate.of(2021, 11, 1));
+            Path reportFile = tmpDir.resolve("overdue.txt");
+            Storage.exportOverdueReport(reportFile, lib, LocalDate.of(2021, 11, 20));
+            String text = Files.readString(reportFile, StandardCharsets.UTF_8);
+            assertTrue(text.contains("LN-0001") && text.contains("OVERDUE 5d"), "Report lists overdue loan and day count");
+        }
+        deleteTree(tmpDir);
     }
 }
