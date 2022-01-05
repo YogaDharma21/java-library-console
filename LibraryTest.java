@@ -19,6 +19,7 @@ public class LibraryTest {
         testRenewalGuards();
         testFinePaymentAndBlockThreshold();
         testStorageRoundTrip();
+        testSeededCatalogFixture();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -178,5 +179,14 @@ public class LibraryTest {
             assertEquals("LN-0003", next.getLoanId(), "Sequential loan ID continues cleanly after reload");
         }
         deleteTree(tmpDir);
+    }
+
+    private static void testSeededCatalogFixture() throws IOException {
+        Path fixture = Paths.get("data", "books.txt");
+        if (!Files.exists(fixture)) {
+            return;
+        }
+        List<Book> catalog = Storage.loadCatalog(fixture);
+        assertTrue(catalog.size() >= 10, "Seeded data/books.txt loads at least 10 books");
     }
 }
