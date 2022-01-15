@@ -158,7 +158,7 @@ public class LibraryTest {
 
     private static void testStorageRoundTrip() throws IOException {
         Path tmpDir = Files.createTempDirectory("java-library-test-");
-        {
+        try {
             Library original = new Library();
             original.addBook(new Book("978-0134685991", "Effective Java", "Joshua Bloch", "Programming", 2018, 3));
             original.addBook(new Book("978-0132350884", "Clean Code", "Robert C. Martin", "SE", 2008, 2));
@@ -178,8 +178,9 @@ public class LibraryTest {
             assertEquals(2, reloaded.getLoans().size(), "Total loan history persisted");
             LoanRecord next = reloaded.borrowBook("M-601", "978-0134685991", LocalDate.of(2021, 12, 20));
             assertEquals("LN-0003", next.getLoanId(), "Sequential loan ID continues cleanly after reload");
+        } finally {
+            deleteTree(tmpDir);
         }
-        deleteTree(tmpDir);
     }
 
     private static void testSeededCatalogFixture() throws IOException {
@@ -193,7 +194,7 @@ public class LibraryTest {
 
     private static void testOverdueReportExport() throws IOException {
         Path tmpDir = Files.createTempDirectory("java-library-report-");
-        {
+        try {
             Library lib = new Library();
             lib.addBook(new Book("978-0201633610", "Design Patterns", "Erich Gamma", "Architecture", 1994, 1));
             lib.registerMember(new Member("M-701", "Gilang Ramadhan", "gilang@example.com"));
@@ -202,7 +203,8 @@ public class LibraryTest {
             Storage.exportOverdueReport(reportFile, lib, LocalDate.of(2021, 11, 20));
             String text = Files.readString(reportFile, StandardCharsets.UTF_8);
             assertTrue(text.contains("LN-0001") && text.contains("OVERDUE 5d"), "Report lists overdue loan and day count");
+        } finally {
+            deleteTree(tmpDir);
         }
-        deleteTree(tmpDir);
     }
 }
