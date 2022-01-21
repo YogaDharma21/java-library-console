@@ -274,6 +274,12 @@ public class Library {
         if (loan == null) {
             throw new IllegalArgumentException("Loan must not be null");
         }
+        if (!booksByIsbn.containsKey(loan.getIsbn())) {
+            throw new IllegalStateException("Restored loan references unknown ISBN: " + loan.getIsbn());
+        }
+        if (!membersById.containsKey(loan.getMemberId())) {
+            throw new IllegalStateException("Restored loan references unknown member: " + loan.getMemberId());
+        }
         loans.add(loan);
         syncNextLoanSequence();
     }
