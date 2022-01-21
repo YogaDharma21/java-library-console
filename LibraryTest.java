@@ -21,6 +21,7 @@ public class LibraryTest {
         testStorageRoundTrip();
         testSeededCatalogFixture();
         testOverdueReportExport();
+        testReturnByMemberIsbnAndRemoveGuard();
         System.out.println("LibraryTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -206,5 +207,16 @@ public class LibraryTest {
         } finally {
             deleteTree(tmpDir);
         }
+    }
+
+    private static void testReturnByMemberIsbnAndRemoveGuard() {
+        Library lib = new Library();
+        lib.addBook(new Book("978-0131103627", "The C Programming Language", "Brian W. Kernighan", "Programming", 1988, 1));
+        lib.registerMember(new Member("M-801", "Hana Lestari", "hana@example.com"));
+        lib.borrowBook("M-801", "978-0131103627", LocalDate.of(2022, 1, 2));
+        assertThrows(IllegalStateException.class, () -> lib.removeBook("978-0131103627"), "Cannot remove book with active loan");
+        long fee = lib.returnBookByMemberAndIsbn("M-801", "978-0131103627", LocalDate.of(2022, 1, 18));
+        assertEquals(100L, fee, "2 days overdue = 100 cents");
+        assertTrue(lib.removeBook("978-0131103627"), "Book removed once loan returned");
     }
 }
