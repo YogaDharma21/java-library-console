@@ -8,3 +8,5 @@ build/
 data/members.txt
 data/loans.txt
 data/overdue-report.txt
+tmp/
+*.log
