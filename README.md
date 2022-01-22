@@ -20,3 +20,11 @@ Object-oriented Java console application for managing a small library catalog, m
 - `--data-dir <path>`: Load and save catalog/ledger files from a custom directory (default `data`).
 - `--date <YYYY-MM-DD>`: Override inspection date for overdue and fine checks.
 - `--report`: Print library summary report and exit without entering interactive menu.
+
+## Build and Test
+```bash
+mkdir -p out
+javac -Xlint:all -d out *.java
+java -cp out LibraryTest
+java -cp out Main --report
+```
